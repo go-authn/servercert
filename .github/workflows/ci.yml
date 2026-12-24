@@ -64,7 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     defaults:
       run:
         working-directory: rfc2136
@@ -77,6 +77,11 @@ jobs:
           cache: true
           cache-dependency-path: rfc2136/go.sum
       - run: go vet ./...
+      # No macOS lane for this module: nothing in it is specific to darwin.
+      # vet type-checks the darwin build, test files included.
+      - name: vet for darwin
+        if: matrix.os == 'ubuntu-latest'
+        run: GOOS=darwin GOARCH=arm64 go vet ./...
       - run: go test -count=1 ./...
       - name: fuzz the credentials parser
         if: matrix.os == 'ubuntu-latest'
