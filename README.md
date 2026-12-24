@@ -196,14 +196,15 @@ certificate keeps serving and `OnError` is called. Not checked on Windows (ACLs)
 
 ## A defect worked around
 
-x/crypto/acme v0.57.0 ([golang/go#77704](https://github.com/golang/go/issues/77704)):
+x/crypto/acme's `CreateOrderCert` ([golang/go#77704](https://github.com/golang/go/issues/77704)):
 after finalizing an order the CA is still processing, the client polls the
 `Location` header of the **finalize** response, which RFC 8555 does not put
 there. Pebble and Buypass send none, and the certificate is never fetched. The
 ACME client's transport supplies the header from the order URL it saw earlier;
-a CA that sends it sees no difference. A test runs the same issuance without
-the workaround and requires it to fail, so its removal is signalled the day
-x/crypto is fixed.
+a CA that sends it sees no difference. As of x/crypto v0.60.0, autocert is no
+longer affected, but the dns-01 issuer here still calls `CreateOrderCert`. A
+test runs a dns-01 issuance without the workaround and requires it to fail, so
+its removal is signalled the day it is no longer needed.
 
 ## Tests
 
