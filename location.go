@@ -12,8 +12,8 @@ import (
 	"sync"
 )
 
-// orderLocations works around a defect of x/crypto/acme (v0.57.0,
-// golang/go#77704).
+// orderLocations works around a defect of x/crypto/acme's CreateOrderCert
+// (golang/go#77704), which dnsIssuer calls.
 //
 // After finalizing an order the CA is still processing, CreateOrderCert
 // polls the URL in the FINALIZE response's Location header. RFC 8555 §7.4
