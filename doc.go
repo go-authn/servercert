@@ -73,7 +73,8 @@
 // account at the CA. The HMAC key is a secret, so the configuration names a
 // FILE holding it (base64url, as CAs hand it out), never the key itself.
 //
-// One defect of x/crypto/acme is worked around here (golang/go#77704): after
+// One defect of x/crypto/acme's CreateOrderCert, which the dns-01 issuer
+// calls, is worked around here (golang/go#77704): after
 // finalizing an order the CA is still processing, the client polls the
 // Location header of the finalize response, which RFC 8555 does not put
 // there; pebble and Buypass do not send it. The ACME client's transport

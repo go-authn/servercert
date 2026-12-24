@@ -328,19 +328,22 @@ func TestPebbleHTTP01Off(t *testing.T) {
 	}
 }
 
-// TestPebbleNeedsOrderLocations is the control for orderLocations: the same
+// TestPebbleNeedsOrderLocations is the control for orderLocations: a dns-01
 // issuance with the CA client's transport left bare fails the way
-// x/crypto/acme fails against a CA that finalizes asynchronously.
+// x/crypto/acme's CreateOrderCert fails against a CA that finalizes
+// asynchronously. autocert no longer needs the workaround (x/crypto v0.60.0
+// uses CreateCertFromOrder); dnsIssuer still calls CreateOrderCert.
 func TestPebbleNeedsOrderLocations(t *testing.T) {
-	ln, port := freePort(t)
-	p := startPebble(t, port, closedPort(t), nil, "0")
-	s, got := acmeSource(t, p, filepath.Join(t.TempDir(), "cache"), nil)
-	s.mgr.Client.HTTPClient = p.client
-	if _, err := dial(serveOn(t, ln, s.TLSConfig()), domain, p.roots); err == nil {
+	z := newTXTZone(t)
+	p := startPebbleDNS(t, closedPort(t), closedPort(t), nil, "0", z.addr)
+	s, _ := dnsSource(t, p, z, filepath.Join(t.TempDir(), "cache"), []string{domain})
+	s.dns.client.HTTPClient = p.client
+	err := s.Prefetch(context.Background())
+	if err == nil {
 		t.Fatal("issued without orderLocations: the workaround is no longer needed, remove it")
 	}
-	if e := got.get(); len(e) == 0 || !strings.Contains(e[0].Error(), `unsupported protocol scheme ""`) {
-		t.Fatalf("OnError got %v, want the empty order URL failure", e)
+	if !strings.Contains(err.Error(), `unsupported protocol scheme ""`) {
+		t.Fatalf("Prefetch: %v, want the empty order URL failure", err)
 	}
 }
 
